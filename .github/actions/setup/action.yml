@@ -4,6 +4,11 @@ description: Setup Node.js and install dependencies
 runs:
   using: composite
   steps:
+    - name: Setup Node.js
+      uses: actions/setup-node@v6
+      with:
+        node-version-file: .nvmrc
+
     - name: enable corepack
       run: corepack enable
       shell: bash
