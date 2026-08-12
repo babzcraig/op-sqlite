@@ -66,7 +66,6 @@ let opsqliteConfig = appPackage["op-sqlite"] as? [String: Any] ?? [:]
 // MARK: - Read op-sqlite config (mirrors op-sqlite.podspec)
 
 let useSqlcipher = (opsqliteConfig["sqlcipher"] as? Bool) == true
-let useCrsqlite = (opsqliteConfig["crsqlite"] as? Bool) == true
 let useLibsql = (opsqliteConfig["libsql"] as? Bool) == true
 let useTurso = (opsqliteConfig["turso"] as? Bool) == true
 let performanceMode = (opsqliteConfig["performanceMode"] as? Bool) ?? false
@@ -81,9 +80,6 @@ if phoneVersion {
   if useSqlcipher {
     fatalError("[OP-SQLITE] SQLCipher is not supported with phone version. It cannot load extensions.")
   }
-  if useCrsqlite {
-    fatalError("[OP-SQLITE] CRSQLite is not supported with phone version. It cannot load extensions.")
-  }
   if rtree {
     fatalError("[OP-SQLITE] RTree is not supported with phone version. It cannot load extensions.")
   }
@@ -93,9 +89,6 @@ if phoneVersion {
 }
 if useLibsql && useSqliteVec {
   fatalError("[OP-SQLITE] You cannot use sqlite-vec with libsql. libsql already has vector search included.")
-}
-if useLibsql && useCrsqlite {
-  fatalError("[OP-SQLITE] You cannot use crsqlite with libsql.")
 }
 if useTurso && useSqliteVec {
   fatalError("[OP-SQLITE] You cannot use sqlite-vec with turso backend.")
@@ -308,10 +301,6 @@ if performanceMode {
     "-DSQLITE_DQS=0 -DSQLITE_DEFAULT_MEMSTATUS=0 -DSQLITE_DEFAULT_WAL_SYNCHRONOUS=1 -DSQLITE_LIKE_DOESNT_MATCH_BLOBS=1 -DSQLITE_MAX_EXPR_DEPTH=0 -DSQLITE_OMIT_DEPRECATED=1 -DSQLITE_OMIT_PROGRESS_CALLBACK=1 -DSQLITE_OMIT_SHARED_CACHE=1 -DSQLITE_USE_ALLOCA=1 -DSQLITE_STRICT_SUBTYPE=1 -DSQLITE_THREADSAFE=2"
   )
 }
-if useCrsqlite {
-  print("[OP-SQLITE] using CRQSQLite 🤖")
-  defines.append(("OP_SQLITE_USE_CRSQLITE", "1"))
-}
 if useSqliteVec {
   print("[OP-SQLITE] using Sqlite Vec ↗️")
   defines.append(("OP_SQLITE_USE_SQLITE_VEC", "1"))
@@ -342,10 +331,6 @@ let defineCXXSettings: [CXXSetting] = defines.map { name, value in
 var targetDependencies: [Target.Dependency] = []
 var binaryTargets: [Target] = []
 
-if useCrsqlite {
-  binaryTargets.append(.binaryTarget(name: "OpSqliteCRSQLite", path: "ios/crsqlite.xcframework"))
-  targetDependencies.append(.target(name: "OpSqliteCRSQLite"))
-}
 if useSqliteVec {
   binaryTargets.append(.binaryTarget(name: "OpSqliteSqliteVec", path: "ios/sqlitevec.xcframework"))
   targetDependencies.append(.target(name: "OpSqliteSqliteVec"))
@@ -425,7 +410,6 @@ let topLevelExcludes: [String] =
 let targetExcludes =
   topLevelExcludes
   + [
-    "ios/crsqlite.xcframework",
     "ios/sqlitevec.xcframework",
     "ios/libsql_experimental.xcframework",
     "ios/turso_sdk_kit.xcframework",
